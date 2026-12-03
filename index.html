@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Material CRAFT — Görsel Sözlük</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: {
+              950: '#0a0b0e',
+              900: '#111318',
+              850: '#171a21',
+              800: '#1e222b',
+              700: '#2a2f3c',
+            },
+            parchment: {
+              50: '#faf9f6',
+              100: '#f3f1ec',
+              200: '#e6e2d8',
+              300: '#d4cfc2',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Yumuşak kaydırma, dokunma iyileştirmeleri ve ince kenarlık geçişleri */
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+    .gallery-card {
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.3s ease;
+    }
+    .gallery-card:hover {
+      transform: translateY(-4px);
+    }
+    .gallery-card:hover .micrograph-stage {
+      transform: scale(1.035);
+    }
+    .micrograph-stage {
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    /* Lightbox açılış animasyonu */
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: scale(0.98) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-modal {
+      animation: modalFadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    /* Yatay kaydırma çubuğunu gizleme (mobil kategori şeridi için) */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* İnce dikey kaydırma çubuğu */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-parchment-50 text-zinc-900 dark:bg-obsidian-950 dark:text-zinc-100 min-h-screen antialiased selection:bg-amber-500/20 selection:text-amber-600 dark:selection:text-amber-300">
+
+  <!-- ÜST EDİTORYAL BAŞLIK VE KONTROL ÇUBUĞU -->
+  <header class="sticky top-0 z-30 backdrop-blur-xl bg-parchment-50/85 dark:bg-obsidian-950/85 border-b border-zinc-200/80 dark:border-zinc-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-4 flex flex-col gap-4">
+      <div class="flex items-center justify-between gap-4">
+        <!-- Marka ve Katman Başlığı -->
+        <div class="flex items-center gap-3.5">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-zinc-900 text-parchment-50 dark:bg-zinc-100 dark:text-obsidian-950 font-mono text-xs font-semibold tracking-tighter shrink-0">
+            MC
+          </span>
+          <div>
+            <span class="block text-[11px] font-mono uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400">
+              Malzeme Bilimi Görsel Arşivi
+            </span>
+            <h1 class="text-lg sm:text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+              Material CRAFT — Görsel Sözlük
+            </h1>
+          </div>
+        </div>
+
+        <!-- Koyu / Aydınlık Tema Değiştirici -->
+        <button
+          id="btnTheme"
+          type="button"
+          aria-label="Görünüm temasını değiştir"
+          class="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-obsidian-900/80 text-zinc-700 dark:text-zinc-300 hover:border-zinc-400 dark:hover:border-zinc-600 transition shrink-0"
+        >
+          <!-- Güneş ikonu (Koyu moddayken aydınlık moda geçiş için görünür) -->
+          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4" />
+            <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+          </svg>
+          <!-- Ay ikonu (Aydınlık moddayken koyu moda geçiş için görünür) -->
+          <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Kategori Filtreleri ve Arama Kutusu -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+        <nav id="categoryFilters" class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 no-scrollbar" aria-label="Kategori filtreleri">
+          <!-- Kategoriler JavaScript ile oluşturulur -->
+        </nav>
+
+        <div class="relative w-full sm:w-64">
+          <svg class="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7" />
+            <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Terim veya İngilizce karşılık ara..."
+            class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl bg-white dark:bg-obsidian-900 border border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 placeholder-zinc-400 focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600 transition"
+          />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MÜZE / GALERİ VİTRİNİ (ANA İÇERİK) -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-12">
+    <!-- Editoryal Giriş Açıklaması -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-8 pb-4 border-b border-zinc-200/60 dark:border-zinc-800/60">
+      <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 max-w-2xl leading-relaxed">
+        Malzeme bilimindeki temel mikroyapıları, faz dönüşümlerini ve kırılma morfolojilerini tek bakışta tanıtan görsel referans galerisi. Detaylı inceleme için bir levhaya tıklayın.
+      </p>
+      <span id="counterLabel" class="font-mono text-[11px] text-zinc-400 dark:text-zinc-500 shrink-0">
+        1 levha görüntüleniyor
+      </span>
+    </div>
+
+    <!-- 4:3 Görsel Kart Izgarası -->
+    <section
+      id="galleryGrid"
+      class="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 lg:gap-10"
+      aria-label="Görsel Sözlük Galerisi"
+    >
+      <!-- Kartlar JavaScript ile oluşturulur -->
+    </section>
+
+    <!-- Arama Sonucu Bulunamadı Durumu -->
+    <div id="emptyState" class="hidden py-20 text-center">
+      <p class="text-sm text-zinc-500 dark:text-zinc-400">Aramanızla eşleşen görsel levha bulunamadı.</p>
+      <button id="btnResetFilter" type="button" class="mt-3 text-xs font-medium underline underline-offset-4 text-zinc-700 dark:text-zinc-300">
+        Tüm levhaları göster
+      </button>
+    </div>
+  </main>
+
+  <!-- LIGHTBOX İNCELEME PENCERESİ -->
+  <div
+    id="lightboxModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 lg:p-10 bg-black/80 backdrop-blur-md"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <div class="animate-modal relative w-full max-w-6xl max-h-[92vh] overflow-y-auto lg:overflow-hidden rounded-2xl bg-parchment-50 dark:bg-obsidian-900 border border-zinc-200 dark:border-zinc-800 shadow-2xl grid grid-cols-1 lg:grid-cols-12">
+
+      <!-- Pencereyi Kapatma Butonu -->
+      <button
+        id="btnCloseModal"
+        type="button"
+        aria-label="İnceleme penceresini kapat"
+        class="absolute top-3.5 right-3.5 z-20 p-2 rounded-xl bg-black/55 hover:bg-black/80 text-white backdrop-blur-md border border-white/10 transition"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <!-- Sol Alan: Görünüm ve Detay Alanı (7 kolon) -->
+      <div class="lg:col-span-7 bg-zinc-950 flex flex-col justify-between relative border-b lg:border-b-0 lg:border-r border-zinc-200 dark:border-zinc-800">
+        <!-- Üst Görünüm Geçiş Kontrolleri -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-zinc-950/95 border-b border-white/10 pr-14 lg:pr-4">
+          <span class="font-mono text-[11px] tracking-wider uppercase text-zinc-400">
+            MİKROYAPI / MORFOLOJİ GÖRÜNÜMÜ
+          </span>
+
+          <div class="inline-flex rounded-lg p-0.5 bg-zinc-900 border border-zinc-800">
+            <button
+              id="btnZoomWide"
+              type="button"
+              class="px-2.5 py-1 rounded-md text-[11px] font-mono transition bg-zinc-100 text-zinc-950 font-medium"
+            >
+              Genel Görünüm
+            </button>
+            <button
+              id="btnZoomDetail"
+              type="button"
+              class="px-2.5 py-1 rounded-md text-[11px] font-mono transition text-zinc-400 hover:text-white"
+            >
+              Detay Görünümü
+            </button>
+          </div>
+        </div>
+
+        <!-- 4:3 Görsel / Video Çerçevesi -->
+        <div class="relative aspect-[4/3] w-full overflow-hidden bg-zinc-950 flex items-center justify-center">
+          <div id="modalVisualContainer" class="w-full h-full transition-transform duration-500 ease-out">
+            <!-- Seçilen levhanın görseli veya videosu buraya yüklenir -->
+          </div>
+
+          <!-- Sağ Alt Köşe Ölçek Rozeti (Değer tanımlıysa görünür) -->
+          <div id="modalScaleBadge" class="hidden absolute bottom-3.5 right-3.5 px-3 py-1.5 rounded-lg bg-black/75 backdrop-blur-md border border-white/15 flex-col items-end gap-1 pointer-events-none">
+            <span id="modalScaleText" class="font-mono text-[11px] font-medium text-zinc-100 leading-none"></span>
+            <div id="modalScaleBar" class="h-[2px] w-14 bg-zinc-100 transition-all duration-300"></div>
+          </div>
+        </div>
+
+        <!-- Alt Görsel Altyazısı -->
+        <div class="px-5 py-3 bg-zinc-950 border-t border-white/10 flex items-center justify-between gap-4">
+          <p id="modalCaption" class="text-xs text-zinc-400 italic">
+          </p>
+          <span class="font-mono text-[10px] text-zinc-500 hidden sm:inline shrink-0">ESC ile kapat</span>
+        </div>
+      </div>
+
+      <!-- Sağ Alan: Terim Başlığı, Kısa Tanım, Alt Bileşenler ve Dikkat Notu (5 kolon) -->
+      <div class="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between lg:max-h-[88vh] lg:overflow-y-auto">
+        <div class="space-y-6">
+          <!-- Kategori ve Levha Numarası -->
+          <div class="flex items-center gap-2 pr-8">
+            <span id="modalCategory" class="px-2.5 py-0.5 rounded-md text-[11px] font-mono uppercase tracking-wider bg-zinc-200/70 dark:bg-obsidian-800 text-zinc-700 dark:text-zinc-300">
+            </span>
+            <span id="modalIndex" class="font-mono text-[11px] text-zinc-400">
+            </span>
+          </div>
+
+          <!-- Terim Başlığı ve İngilizce Karşılığı -->
+          <div>
+            <h2 id="modalTitle" class="text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+            </h2>
+            <p id="modalEnglish" class="font-mono text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
+            </p>
+          </div>
+
+          <!-- Kısa ve Net Tanım -->
+          <p id="modalDefinition" class="text-sm sm:text-[15px] leading-relaxed text-zinc-700 dark:text-zinc-300 border-l-2 border-zinc-900 dark:border-zinc-200 pl-4">
+          </p>
+
+          <!-- Alt Bileşenler -->
+          <div class="space-y-2.5">
+            <h3 class="text-[11px] font-mono uppercase tracking-[0.15em] text-zinc-400 dark:text-zinc-500">
+              Alt Bileşenler
+            </h3>
+            <div id="modalComponentsList" class="space-y-2">
+              <!-- Bileşen kartları JavaScript ile oluşturulur -->
+            </div>
+          </div>
+
+          <!-- Dikkat Notu -->
+          <div class="rounded-xl p-4 bg-parchment-100/90 dark:bg-obsidian-850 border border-zinc-200/80 dark:border-zinc-800">
+            <div class="flex items-center gap-1.5 mb-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+              <span class="font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                Dikkat Notu
+              </span>
+            </div>
+            <p id="modalNote" class="text-xs sm:text-[13px] leading-relaxed text-zinc-600 dark:text-zinc-300">
+            </p>
+          </div>
+        </div>
+
+        <!-- Alt Bilgi -->
+        <div class="pt-5 mt-6 border-t border-zinc-200/80 dark:border-zinc-800 flex items-center justify-between text-[11px] font-mono text-zinc-400 dark:text-zinc-500">
+          <span>Material CRAFT · Görsel Sözlük</span>
+          <span id="modalFooterScale"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================================
+       MATERIAL CRAFT — GÖRSEL SÖZLÜK KART LİSTESİ (SOZLUK_VERILERI)
+       ============================================================================ */
+    const SOZLUK_VERILERI = [
+      {
+        id: "dendritik-katilasma",
+        kod: "01",
+        baslik: "Dendritik Katılaşma",
+        ingilizce: "Dendritic Solidification",
+        kategori: "Faz Dönüşümü",
+        olcekGenis: "",
+        olcekDetay: "",
+        gorselUrl: "https://storage.canalblog.com/60/02/447324/67241990.jpg",
+        detayUrl: "https://www.uoguelph.ca/research/system/files/4-Al%20dendrites%20in%20Al-SI%20alloy%20SEM.png",
+        videoUrl: "https://www.youtube.com/watch?v=JSnM92b0_qg",
+        altyazi: "Döküm alaşımında birincil ve ikincil dendrit kolları.",
+        tanim: "Aşırı soğuma altındaki sıvıdan katılaşma sırasında ana gövde ve yan dallar halinde dallanarak büyüyen ağaçsı kristal morfolojisidir.",
+        bilesenler: [
+          {
+            ad: "Birincil Gövde ve Büyüme Cephesi",
+            ton: "light",
+            aciklama: "Sıvı içine doğru ilerleyen ana kristal ekseni."
+          },
+          {
+            ad: "İkincil (ve İleri) Kollar",
+            ton: "light",
+            aciklama: "Ana gövdeden yanlara doğru gelişen dallar; soğuma ve dönüşüm ilerledikçe aralarındaki mesafe (kol aralığı) ile kabalaşma/birleşme davranışları değişebilir."
+          },
+          {
+            ad: "Kol Arası / İnterdendritik Bölge",
+            ton: "dark",
+            aciklama: "Dalların birbirine yaklaştığı ve katılaşmanın son evrelerinde çözünen element dağılımının belirginleştiği aralık."
+          }
+        ],
+        not: "Farklı görseller ve simülasyonlar farklı alaşım sistemlerini ve görüntüleme/hesaplama yöntemlerini gösterir; simülasyon videodaki renkler çözünmüş element konsantrasyon konturlarını temsil ederken, SEM görüntüsündeki ton farkları aynı alaşım içinde farklı faz veya topografik kontrast anlamına gelir ve her kaynakta sabit bir renk kodu yoktur."
+      }
+    ];
+
+    /* ============================================================================
+       GÖRSEL VE VİDEO SAHNE OLUŞTURUCU
+       ============================================================================ */
+    function getYoutubeEmbedUrl(url) {
+      if (!url || url.trim() === "") return "";
+      const match = url.trim().match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+      if (!match) return "";
+      return `https://www.youtube.com/embed/${match[1]}?autoplay=1&mute=1&rel=0`;
+    }
+
+    function renderMicrostructureVisual(item, zoomMode = "wide", isModal = false) {
+      // Lightbox içinde Genel Görünüm modunda videoUrl tanımlıysa video oynatıcı göster
+      if (isModal && zoomMode === "wide" && item.videoUrl && item.videoUrl.trim() !== "") {
+        const embedSrc = getYoutubeEmbedUrl(item.videoUrl);
+        if (embedSrc) {
+          return `
+            <iframe
+              src="${embedSrc}"
+              title="${item.baslik}"
+              class="w-full h-full border-0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+            ></iframe>
+          `;
+        }
+        return `
+          <video
+            src="${item.videoUrl.trim()}"
+            controls
+            autoplay
+            muted
+            loop
+            playsinline
+            class="w-full h-full object-cover bg-black"
+          ></video>
+        `;
+      }
+
+      // Detay görünümünde varsa detayUrl, yoksa ana gorselUrl göster
+      const activeSrc = (zoomMode === "detail" && item.detayUrl && item.detayUrl.trim() !== "")
+        ? item.detayUrl.trim()
+        : (item.gorselUrl ? item.gorselUrl.trim() : "");
+
+      if (activeSrc !== "") {
+        const scaleClass = (zoomMode === "detail" && (!item.detayUrl || item.detayUrl.trim() === ""))
+          ? "scale-150"
+          : "scale-100";
+
+        return `
+          <img
+            src="${activeSrc}"
+            alt="${item.baslik}"
+            class="w-full h-full object-cover transition-transform duration-500 ${scaleClass}"
+            onerror="this.onerror=null; this.src='https://placehold.co/800x600/111318/e4e4e7?text=${encodeURIComponent(item.baslik)}';"
+          />
+        `;
+      }
+
+      return `
+        <div class="w-full h-full flex items-center justify-center text-xs font-mono text-zinc-500">
+          Görsel eklenmedi
+        </div>
+      `;
+    }
+
+    /* ============================================================================
+       UYGULAMA DURUMU VE ETKİLEŞİM MANTIĞI
+       ============================================================================ */
+    let activeCategory = "Tümü";
+    let searchQuery = "";
+    let selectedItem = null;
+    let currentZoom = "wide";
+
+    const fixedCategories = ["Tümü", "Mikroyapı", "Kırılma & Hasar", "Faz Dönüşümü"];
+    const dynamicCategories = [...new Set(SOZLUK_VERILERI.map(item => item.kategori))];
+    const categories = [...new Set([...fixedCategories, ...dynamicCategories])];
+
+    const categoryFiltersEl = document.getElementById("categoryFilters");
+    const galleryGridEl = document.getElementById("galleryGrid");
+    const counterLabelEl = document.getElementById("counterLabel");
+    const emptyStateEl = document.getElementById("emptyState");
+    const searchInputEl = document.getElementById("searchInput");
+
+    const lightboxModalEl = document.getElementById("lightboxModal");
+    const modalVisualContainerEl = document.getElementById("modalVisualContainer");
+    const modalScaleBadgeEl = document.getElementById("modalScaleBadge");
+    const modalScaleTextEl = document.getElementById("modalScaleText");
+    const modalScaleBarEl = document.getElementById("modalScaleBar");
+    const modalCaptionEl = document.getElementById("modalCaption");
+    const modalCategoryEl = document.getElementById("modalCategory");
+    const modalIndexEl = document.getElementById("modalIndex");
+    const modalTitleEl = document.getElementById("modalTitle");
+    const modalEnglishEl = document.getElementById("modalEnglish");
+    const modalDefinitionEl = document.getElementById("modalDefinition");
+    const modalComponentsListEl = document.getElementById("modalComponentsList");
+    const modalNoteEl = document.getElementById("modalNote");
+    const modalFooterScaleEl = document.getElementById("modalFooterScale");
+    const btnZoomWideEl = document.getElementById("btnZoomWide");
+    const btnZoomDetailEl = document.getElementById("btnZoomDetail");
+
+    function renderCategoryFilters() {
+      categoryFiltersEl.innerHTML = categories.map(cat => {
+        const isActive = cat === activeCategory;
+        const activeClasses = isActive
+          ? "bg-zinc-900 text-parchment-50 dark:bg-zinc-100 dark:text-obsidian-950 border-zinc-900 dark:border-zinc-100 font-medium"
+          : "bg-white/60 dark:bg-obsidian-900/70 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600";
+        return `
+          <button
+            type="button"
+            data-category="${cat}"
+            class="px-3.5 py-1.5 rounded-xl text-xs border whitespace-nowrap transition ${activeClasses}"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join("");
+
+      categoryFiltersEl.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.category;
+          renderCategoryFilters();
+          renderGallery();
+        });
+      });
+    }
+
+    function renderGallery() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = SOZLUK_VERILERI.filter(item => {
+        const matchesCat = activeCategory === "Tümü" || item.kategori === activeCategory;
+        const matchesQuery =
+          !q ||
+          item.baslik.toLowerCase().includes(q) ||
+          item.ingilizce.toLowerCase().includes(q) ||
+          item.tanim.toLowerCase().includes(q);
+        return matchesCat && matchesQuery;
+      });
+
+      counterLabelEl.textContent = `${filtered.length} levha görüntüleniyor`;
+
+      if (filtered.length === 0) {
+        galleryGridEl.innerHTML = "";
+        emptyStateEl.classList.remove("hidden");
+        return;
+      }
+
+      emptyStateEl.classList.add("hidden");
+
+      galleryGridEl.innerHTML = filtered.map(item => {
+        const scaleBadgeHtml = item.olcekGenis && item.olcekGenis.trim() !== ""
+          ? `
+            <div class="absolute bottom-3.5 right-3.5 px-2.5 py-1 rounded-lg bg-black/65 backdrop-blur-md border border-white/15 flex items-center gap-2">
+              <span class="font-mono text-[11px] text-zinc-100">${item.olcekGenis}</span>
+              <span class="block w-6 h-[1.5px] bg-zinc-200"></span>
+            </div>
+          `
+          : "";
+
+        return `
+          <article
+            data-id="${item.id}"
+            tabindex="0"
+            role="button"
+            aria-label="${item.baslik} detaylarını incele"
+            class="gallery-card group cursor-pointer rounded-2xl overflow-hidden bg-white dark:bg-obsidian-900 border border-zinc-200/90 dark:border-zinc-800/90 hover:border-zinc-400 dark:hover:border-zinc-600 shadow-sm hover:shadow-xl dark:shadow-none focus:outline-none focus:ring-2 focus:ring-zinc-400"
+          >
+            <!-- 4:3 Temiz Görsel Sahnesi -->
+            <div class="relative aspect-[4/3] w-full overflow-hidden bg-zinc-950">
+              <div class="micrograph-stage w-full h-full">
+                ${renderMicrostructureVisual(item, "wide", false)}
+              </div>
+
+              <!-- Sol Üst Kategori Etiketi -->
+              <div class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-lg bg-black/55 backdrop-blur-md border border-white/10">
+                <span class="font-mono text-[10px] tracking-wider uppercase text-zinc-200">
+                  ${item.kategori}
+                </span>
+              </div>
+
+              ${scaleBadgeHtml}
+            </div>
+
+            <!-- Kart Altı: Terim Adı, İngilizce Karşılık ve Altyazı -->
+            <div class="px-5 py-4 sm:px-6 sm:py-5 flex items-center justify-between gap-4">
+              <div>
+                <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                  <h2 class="text-base sm:text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 group-hover:text-amber-600 dark:group-hover:text-amber-300 transition-colors">
+                    ${item.baslik}
+                  </h2>
+                  <span class="font-mono text-xs text-zinc-400 dark:text-zinc-500">
+                    ${item.ingilizce}
+                  </span>
+                </div>
+                <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1 line-clamp-1">
+                  ${item.altyazi}
+                </p>
+              </div>
+
+              <!-- Büyütme İkonu -->
+              <span class="shrink-0 w-8 h-8 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white group-hover:border-zinc-400 dark:group-hover:border-zinc-600 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                </svg>
+              </span>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      galleryGridEl.querySelectorAll("article").forEach(card => {
+        const openHandler = () => {
+          const found = SOZLUK_VERILERI.find(x => x.id === card.dataset.id);
+          if (found) openLightbox(found);
+        };
+        card.addEventListener("click", openHandler);
+        card.addEventListener("keydown", e => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openHandler();
+          }
+        });
+      });
+    }
+
+    function openLightbox(item) {
+      selectedItem = item;
+      currentZoom = "wide";
+
+      modalCategoryEl.textContent = item.kategori;
+      modalIndexEl.textContent = `#${item.kod}`;
+      modalTitleEl.textContent = item.baslik;
+      modalEnglishEl.textContent = item.ingilizce;
+      modalDefinitionEl.textContent = item.tanim;
+      modalCaptionEl.textContent = item.altyazi;
+      modalNoteEl.textContent = item.not;
+
+      const hasScale = (item.olcekGenis && item.olcekGenis.trim() !== "") || (item.olcekDetay && item.olcekDetay.trim() !== "");
+      modalFooterScaleEl.textContent = hasScale
+        ? `${item.olcekGenis || "-"} / ${item.olcekDetay || "-"}`
+        : "";
+
+      modalComponentsListEl.innerHTML = item.bilesenler.map(comp => {
+        const dotClass = comp.ton === "light"
+          ? "bg-zinc-200 border border-zinc-400"
+          : "bg-zinc-800 border border-zinc-500";
+        return `
+          <div class="p-3 rounded-xl bg-white/80 dark:bg-obsidian-850/90 border border-zinc-200/80 dark:border-zinc-800/90 flex items-start gap-3">
+            <span class="mt-1 w-3 h-3 rounded-full shrink-0 ${dotClass}"></span>
+            <div>
+              <h4 class="text-xs font-semibold text-zinc-900 dark:text-zinc-100">${comp.ad}</h4>
+              <p class="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5 leading-relaxed">${comp.aciklama}</p>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      updateLightboxZoomUI();
+
+      lightboxModalEl.classList.remove("hidden");
+      lightboxModalEl.classList.add("flex");
+      document.body.style.overflow = "hidden";
+    }
+
+    function updateLightboxZoomUI() {
+      if (!selectedItem) return;
+
+      const wideLabel = selectedItem.olcekGenis && selectedItem.olcekGenis.trim() !== ""
+        ? `Genel Görünüm (${selectedItem.olcekGenis})`
+        : "Genel Görünüm";
+      const detailLabel = selectedItem.olcekDetay && selectedItem.olcekDetay.trim() !== ""
+        ? `Detay Görünümü (${selectedItem.olcekDetay})`
+        : "Detay Görünümü";
+
+      btnZoomWideEl.textContent = wideLabel;
+      btnZoomDetailEl.textContent = detailLabel;
+
+      const activeScale = currentZoom === "wide" ? selectedItem.olcekGenis : selectedItem.olcekDetay;
+      if (activeScale && activeScale.trim() !== "") {
+        modalScaleBadgeEl.classList.remove("hidden");
+        modalScaleBadgeEl.classList.add("flex");
+        modalScaleTextEl.textContent = activeScale;
+        modalScaleBarEl.style.width = currentZoom === "wide" ? "3.5rem" : "5rem";
+      } else {
+        modalScaleBadgeEl.classList.add("hidden");
+        modalScaleBadgeEl.classList.remove("flex");
+      }
+
+      if (currentZoom === "wide") {
+        btnZoomWideEl.className = "px-2.5 py-1 rounded-md text-[11px] font-mono transition bg-zinc-100 text-zinc-950 font-medium";
+        btnZoomDetailEl.className = "px-2.5 py-1 rounded-md text-[11px] font-mono transition text-zinc-400 hover:text-white";
+      } else {
+        btnZoomDetailEl.className = "px-2.5 py-1 rounded-md text-[11px] font-mono transition bg-zinc-100 text-zinc-950 font-medium";
+        btnZoomWideEl.className = "px-2.5 py-1 rounded-md text-[11px] font-mono transition text-zinc-400 hover:text-white";
+      }
+
+      modalVisualContainerEl.innerHTML = renderMicrostructureVisual(selectedItem, currentZoom, true);
+    }
+
+    function closeLightbox() {
+      modalVisualContainerEl.innerHTML = "";
+      lightboxModalEl.classList.add("hidden");
+      lightboxModalEl.classList.remove("flex");
+      document.body.style.overflow = "";
+      selectedItem = null;
+    }
+
+    btnZoomWideEl.addEventListener("click", () => {
+      currentZoom = "wide";
+      updateLightboxZoomUI();
+    });
+
+    btnZoomDetailEl.addEventListener("click", () => {
+      currentZoom = "detail";
+      updateLightboxZoomUI();
+    });
+
+    document.getElementById("btnCloseModal").addEventListener("click", closeLightbox);
+    lightboxModalEl.addEventListener("click", e => {
+      if (e.target === lightboxModalEl) closeLightbox();
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && !lightboxModalEl.classList.contains("hidden")) {
+        closeLightbox();
+      }
+    });
+
+    searchInputEl.addEventListener("input", e => {
+      searchQuery = e.target.value;
+      renderGallery();
+    });
+
+    document.getElementById("btnResetFilter").addEventListener("click", () => {
+      activeCategory = "Tümü";
+      searchQuery = "";
+      searchInputEl.value = "";
+      renderCategoryFilters();
+      renderGallery();
+    });
+
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      document.documentElement.classList.toggle("dark");
+    });
+
+    renderCategoryFilters();
+    renderGallery();
+  </script>
+</body>
+</html>
